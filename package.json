@@ -1,0 +1,27 @@
+{
+  "name": "blueconnect-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "blueconnect.ae — public website, support, terms and privacy pages for the BlueConnect app.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "npx serve@14 out",
+    "lint": "tsc --noEmit",
+    "check-links": "node scripts/check-export.mjs"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "next": "^16.3.6",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.env*
+
+# Internal App Review correspondence — keep out of the public repo
+app-store-terms-issue.jpeg
