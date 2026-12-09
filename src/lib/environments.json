@@ -14,13 +14,19 @@
       "host": "stag.blueconnect.ae",
       "repo": "SoftOpsHub/stag.blueconnect.ae",
       "appPackage": "com.staging.blueconnect",
-      "indexable": false
+      "indexable": false,
+      "extraAndroidCertSha256": [
+        "CB:42:10:F2:7A:3A:F0:63:86:50:8E:45:CD:E0:72:E4:1F:35:A0:40:4A:BF:11:16:04:CD:3F:7D:B1:26:F2:A6"
+      ]
     },
     "dev": {
       "host": "dev.blueconnect.ae",
       "repo": "SoftOpsHub/dev.blueconnect.ae",
       "appPackage": "com.dev.blueconnect",
-      "indexable": false
+      "indexable": false,
+      "extraAndroidCertSha256": [
+        "CB:42:10:F2:7A:3A:F0:63:86:50:8E:45:CD:E0:72:E4:1F:35:A0:40:4A:BF:11:16:04:CD:3F:7D:B1:26:F2:A6"
+      ]
     }
   }
 }

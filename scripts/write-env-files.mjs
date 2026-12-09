@@ -24,7 +24,9 @@ const assetlinks = [
     target: {
       namespace: "android_app",
       package_name: env.appPackage,
-      sha256_cert_fingerprints: config.androidCertSha256,
+      // Play signing key for every app, plus the pipeline upload key for
+      // staging and dev, whose APKs come from Firebase and not from Play.
+      sha256_cert_fingerprints: [...config.androidCertSha256, ...(env.extraAndroidCertSha256 ?? [])],
     },
   },
 ];
