@@ -45,6 +45,9 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: out
+          # v5 drops dot-folders by default, which would leave out
+          # .well-known/ and break app share links.
+          include-hidden-files: true
 
   deploy:
     # Pull requests only build and check; main deploys.
@@ -74,6 +77,19 @@ jobs:
               echo "✓ $url"
             else
               echo "::warning::$url is not reachable yet or has no support email"
+              status=1
+            fi
+          done
+          # Apple and Google fetch these directly: HTTPS, 200, no redirect.
+          for path in .well-known/assetlinks.json .well-known/apple-app-site-association; do
+            url="${BASE%/}/$path"
+            result=$(curl -sS --max-time 15 --retry 2 --retry-delay 5 --retry-all-errors \
+              -o /tmp/body -w '%{http_code} %{num_redirects} %{content_type}' "$url" || true)
+            if [ "${result%% *}" = "200" ] && [ "$(echo "$result" | cut -d' ' -f2)" = "0" ] \
+               && python3 -c 'import json; json.load(open("/tmp/body"))' 2>/dev/null; then
+              echo "✓ $url ($result)"
+            else
+              echo "::warning::$url is not served as JSON with 200 and no redirect ($result)"
               status=1
             fi
           done

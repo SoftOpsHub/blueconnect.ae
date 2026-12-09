@@ -65,4 +65,6 @@ export type Dictionary = {
     moreTitle: string;
   };
   notFound: { title: string; body: string; home: string };
+  /** Shown for https://blueconnect.ae/share/… links opened on a phone without the app. */
+  share: { title: string; body: string; hint: string };
 };

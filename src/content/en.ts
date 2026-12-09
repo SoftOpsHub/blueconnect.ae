@@ -168,6 +168,11 @@ export const dict: Dictionary = {
     body: "The page you are looking for does not exist or has moved.",
     home: "Go to the home page",
   },
+  share: {
+    title: "Open this in BlueConnect",
+    body: "Someone shared this with you on BlueConnect. Get the free app to see it.",
+    hint: "Already have the app? Go back to the chat and tap the link again. It opens in the app.",
+  },
 };
 
 export const terms: Doc = {
