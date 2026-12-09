@@ -132,6 +132,10 @@ jobs:
           REPO: ${{ matrix.repo }}
         run: |
           set -euo pipefail
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::warning::${{ matrix.key }} is not set, so $REPO was not updated. Publish it by hand: Actions → Run workflow in $REPO with ref = $GITHUB_SHA"
+            exit 0
+          fi
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           # GitHub's published SSH host key (api.github.com/meta).
