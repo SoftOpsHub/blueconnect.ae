@@ -1,0 +1,26 @@
+{
+  "appleTeamId": "NFFKL7W76Y",
+  "androidCertSha256": [
+    "E9:A2:6E:BB:57:CA:60:89:8F:16:D4:EB:C8:FD:B5:F7:55:10:13:8F:B3:9A:C1:18:A0:FC:F6:F3:BA:7E:BD:31"
+  ],
+  "environments": {
+    "prod": {
+      "host": "blueconnect.ae",
+      "repo": "SoftOpsHub/blueconnect.ae",
+      "appPackage": "com.xflow.blueconnect",
+      "indexable": true
+    },
+    "stag": {
+      "host": "stag.blueconnect.ae",
+      "repo": "SoftOpsHub/stag.blueconnect.ae",
+      "appPackage": "com.staging.blueconnect",
+      "indexable": false
+    },
+    "dev": {
+      "host": "dev.blueconnect.ae",
+      "repo": "SoftOpsHub/dev.blueconnect.ae",
+      "appPackage": "com.dev.blueconnect",
+      "indexable": false
+    }
+  }
+}
