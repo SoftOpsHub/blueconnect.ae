@@ -1,5 +1,13 @@
 name: Build and deploy to GitHub Pages
 
+# One codebase, three sites (see src/lib/environments.json):
+#   prod → blueconnect.ae        deployed by this workflow
+#   stag → stag.blueconnect.ae   GitHub Pages site in SoftOpsHub/stag.blueconnect.ae
+#   dev  → dev.blueconnect.ae    GitHub Pages site in SoftOpsHub/dev.blueconnect.ae
+# GitHub Pages allows one custom domain per repository, so dev and staging live
+# in their own repos. Each build here checks all three; a push to main then
+# deploys prod and tells the dev and staging repos which commit to publish.
+
 on:
   push:
     branches: [main]
@@ -20,6 +28,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site-env: [prod, stag, dev]
+    env:
+      SITE_ENV: ${{ matrix.site-env }}
     steps:
       - uses: actions/checkout@v7
 
@@ -37,11 +51,11 @@ jobs:
       - name: Build static site
         run: npm run build
 
-      - name: Check required pages (terms, privacy, support, delete-account …)
+      - name: Check required pages and app-link files
         run: npm run check-links
 
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && matrix.site-env == 'prod'
         uses: actions/upload-pages-artifact@v5
         with:
           path: out
@@ -94,3 +108,44 @@ jobs:
             fi
           done
           exit $status
+
+  publish-dev-and-staging:
+    # Writes this commit's SHA to the `deploy` branch of each dev/staging repo;
+    # that push runs the repo's own workflow, which builds this commit with its
+    # SITE_ENV and publishes it. Their `main` branches need reviewed PRs (org
+    # ruleset), so the deploy key pushes `deploy`: their main plus one commit.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: SoftOpsHub/stag.blueconnect.ae
+            key: MIRROR_DEPLOY_KEY_STAG
+          - repo: SoftOpsHub/dev.blueconnect.ae
+            key: MIRROR_DEPLOY_KEY_DEV
+    steps:
+      - name: Point ${{ matrix.repo }} at this commit
+        env:
+          DEPLOY_KEY: ${{ secrets[matrix.key] }}
+          REPO: ${{ matrix.repo }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::warning::${{ matrix.key }} is not set, so $REPO was not updated. Publish it by hand: Actions → Run workflow in $REPO with ref = $GITHUB_SHA"
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          # GitHub's published SSH host key (api.github.com/meta).
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes"
+          git clone --quiet --depth 1 --branch main "git@github.com:$REPO.git" mirror
+          cd mirror
+          git checkout --quiet -B deploy
+          echo "$GITHUB_SHA" > SOURCE
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --allow-empty -am "Publish SoftOpsHub/blueconnect.ae@${GITHUB_SHA::7}"
+          git push --quiet --force origin deploy
+          echo "✓ $REPO will publish $GITHUB_SHA"

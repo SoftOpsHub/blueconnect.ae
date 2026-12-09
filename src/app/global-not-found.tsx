@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getDict } from "@/content";
 import { StoreButtons } from "@/components/Site";
 import { inter, plexArabic } from "@/lib/fonts";
+import { appBanner } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 
 const en = getDict("en");
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     images: [{ url: "/images/og.png", width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image", title: en.share.title, description: en.share.body, images: ["/images/og.png"] },
-  other: { "apple-itunes-app": "app-id=6752240142" },
+  other: appBanner,
 };
 
 // App share links look like https://blueconnect.ae/share/{post|event|card}/<id>.
