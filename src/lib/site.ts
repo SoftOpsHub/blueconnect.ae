@@ -1,7 +1,20 @@
+import config from "./environments.json";
+
+/**
+ * Which deployment this build is for: prod (blueconnect.ae), stag or dev.
+ * Set SITE_ENV at build time; see src/lib/environments.json.
+ */
+export type SiteEnv = keyof typeof config.environments;
+const siteEnv = (process.env.SITE_ENV || "prod") as SiteEnv;
+if (!(siteEnv in config.environments)) {
+  throw new Error(`Unknown SITE_ENV "${siteEnv}". Use one of: ${Object.keys(config.environments).join(", ")}`);
+}
+export const ENV = { name: siteEnv, ...config.environments[siteEnv] };
+
 export const SITE = {
   name: "BlueConnect",
   appName: "BlueConnect Fun",
-  url: "https://blueconnect.ae",
+  url: `https://${ENV.host}`,
   supportEmail: "support@blueconnect.ae",
   appStoreUrl: "https://apps.apple.com/app/id6752240142",
   playStoreUrl:

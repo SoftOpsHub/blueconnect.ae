@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { getDict, getDoc, type DocKey } from "@/content";
-import { SITE, href, type Locale, type PageKey } from "./site";
+import { ENV, SITE, href, type Locale, type PageKey } from "./site";
+
+/** Dev and staging copies stay out of search results. */
+export const envRobots: Metadata["robots"] = ENV.indexable ? undefined : { index: false, follow: false };
+
+/** Safari's "Open in app" banner points at the App Store app, so only prod shows it. */
+export const appBanner: Metadata["other"] = ENV.name === "prod" ? { "apple-itunes-app": "app-id=6752240142" } : undefined;
 
 export function pageMetadata(locale: Locale, page?: PageKey): Metadata {
   const t = getDict(locale);
@@ -36,6 +42,7 @@ export function pageMetadata(locale: Locale, page?: PageKey): Metadata {
       images: [{ url: "/images/og.png", width: 1200, height: 630 }],
     },
     twitter: { card: "summary_large_image", title, description, images: ["/images/og.png"] },
-    other: { "apple-itunes-app": "app-id=6752240142" },
+    robots: envRobots,
+    other: appBanner,
   };
 }

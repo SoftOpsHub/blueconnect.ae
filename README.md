@@ -17,28 +17,43 @@ These URLs are registered in App Store Connect and Google Play, so they must alw
 Every policy page also shows the support email and a link to `/support/`, so any of them
 passes App Review Guideline 1.5 if it is used as the Support URL.
 
-## App share links
+## Environments and app share links
 
-The app shares posts, events and cards as `https://blueconnect.ae/share/{post|event|card}/<id>`.
-Two files tell phones to open those links in the app:
+One codebase builds three sites. `SITE_ENV` picks the host and app from
+`src/lib/environments.json`:
 
-| File | Used by |
+| `SITE_ENV` | Site | GitHub repo (Pages) | App |
+| --- | --- | --- | --- |
+| `prod` (default) | https://blueconnect.ae | this repo | `com.xflow.blueconnect` |
+| `stag` | https://stag.blueconnect.ae | `SoftOpsHub/stag.blueconnect.ae` | `com.staging.blueconnect` |
+| `dev` | https://dev.blueconnect.ae | `SoftOpsHub/dev.blueconnect.ae` | `com.dev.blueconnect` |
+
+GitHub Pages allows one custom domain per repository, so dev and staging are published from
+their own repos. Those repos hold only a workflow; they build this repo.
+
+The app shares posts, events and cards as `https://<site>/share/{post|event|card}/<id>`.
+`scripts/write-env-files.mjs` runs after `next build` and writes the files that differ per site:
+
+| File in `out/` | Used by |
 | --- | --- |
-| `public/.well-known/assetlinks.json` | Android (App Links) |
-| `public/.well-known/apple-app-site-association` (no `.json`) | iOS (Universal Links) |
+| `.well-known/assetlinks.json` | Android (App Links) |
+| `.well-known/apple-app-site-association` (no `.json`) | iOS (Universal Links) |
+| `CNAME`, `robots.txt` | GitHub Pages, search engines |
 
-- They list the **production app only** (`com.xflow.blueconnect`). Dev and staging builds use
-  their own hosts.
+- Each site lists **its own app only**, so a dev or staging build never opens prod links.
 - iOS claims `/share/*` only, so `/terms/`, `/privacy/` and `/support/` always open in the
-  browser. `check-links` fails the build if a path outside `/share/` is added.
-- Apple and Google fetch them directly: HTTPS, status 200, no redirect, no login. Use the apex
-  `blueconnect.ae` in links — `www` redirects, and a redirect breaks verification.
-- The deploy step sets `include-hidden-files: true`; without it GitHub Pages drops
+  browser. `check-links` fails the build if a path outside `/share/` or another app is added.
+- Apple and Google fetch the files directly: HTTPS, status 200, no redirect, no login. Use the
+  apex `blueconnect.ae` in links — `www` redirects, and a redirect breaks verification.
+- The upload step sets `include-hidden-files: true`; without it GitHub Pages drops
   `.well-known/`.
 - Without the app, a share link lands on `404.html`, which shows "Get the app" with store
   buttons for any `/share/` path (`src/app/global-not-found.tsx`).
+- Dev and staging pages are `noindex`, and their `robots.txt` blocks everything except
+  `/.well-known/`.
 
-The old files on `admin-web.blueconnect.ae` stay live for links shared by older app versions.
+The old files on `admin-web.blueconnect.ae` (and `-stag`, `-dev`) stay live for links shared by
+older app versions.
 
 ## Stack
 
@@ -58,7 +73,7 @@ When you change a policy, update `legalUpdated` in `src/lib/site.ts`.
 ```bash
 npm ci
 npm run dev          # http://localhost:3000
-npm run build        # static export into ./out
+npm run build        # static export into ./out (SITE_ENV=stag|dev for the other sites)
 npm run check-links  # verifies every store URL exists and links to support
 npm start            # serve ./out
 ```
@@ -67,9 +82,13 @@ npm start            # serve ./out
 
 `.github/workflows/deploy.yml`:
 
-- **Pull requests to `main`** — type-check, build and run `check-links`. Nothing is deployed.
-- **Push to `main`** (or *Run workflow*) — the same checks, then deploy to GitHub Pages and
-  smoke-test the live URLs.
+- **Pull requests to `main`** — type-check, build and run `check-links` for prod, stag and dev.
+  Nothing is deployed.
+- **Push to `main`** (or *Run workflow*) — the same checks, then deploy prod to GitHub Pages and
+  smoke-test the live URLs. It also force-pushes the `deploy` branch of the staging and dev repos
+  (their `main` + `SOURCE` = this commit), which makes them build and publish this commit.
+  This uses the `MIRROR_DEPLOY_KEY_STAG` and `MIRROR_DEPLOY_KEY_DEV` secrets (write deploy keys
+  on those repos).
 
 Repository settings: *Settings → Pages → Source: GitHub Actions*, custom domain
 `blueconnect.ae`, *Enforce HTTPS* on.
