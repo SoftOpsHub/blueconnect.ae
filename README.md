@@ -41,6 +41,9 @@ The app shares posts, events and cards as `https://<site>/share/{post|event|card
 | `CNAME`, `robots.txt` | GitHub Pages, search engines |
 
 - Each site lists **its own app only**, so a dev or staging build never opens prod links.
+- Android: every app is listed with the Play signing key (`androidCertSha256`). Staging and dev
+  also list the pipeline upload key (`extraAndroidCertSha256`), because their APKs come from
+  Firebase App Distribution, not from Play. Prod lists the Play key only.
 - iOS claims `/share/*` only, so `/terms/`, `/privacy/` and `/support/` always open in the
   browser. `check-links` fails the build if a path outside `/share/` or another app is added.
 - Apple and Google fetch the files directly: HTTPS, status 200, no redirect, no login. Use the
