@@ -610,6 +610,27 @@ html[lang="ar"] .site-footer h2 {
   font-family: var(--font-arabic), sans-serif;
 }
 
+/* 404.html holds two views; the inline script in global-not-found.tsx picks
+   the share view for /share/ links. Without the script it stays "not found". */
+.not-found .view-share,
+[data-view="share"] .not-found .view-missing {
+  display: none;
+}
+
+[data-view="share"] .not-found .view-share {
+  display: block;
+}
+
+.not-found .stores {
+  justify-content: center;
+  margin-block: 24px;
+}
+
+.not-found .hint {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 /* Responsive */
 @media (max-width: 860px) {
   .hero {

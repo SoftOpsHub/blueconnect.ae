@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.xflow.blueconnect",
+      "sha256_cert_fingerprints": [
+        "E9:A2:6E:BB:57:CA:60:89:8F:16:D4:EB:C8:FD:B5:F7:55:10:13:8F:B3:9A:C1:18:A0:FC:F6:F3:BA:7E:BD:31"
+      ]
+    }
+  }
+]

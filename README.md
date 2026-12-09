@@ -17,6 +17,29 @@ These URLs are registered in App Store Connect and Google Play, so they must alw
 Every policy page also shows the support email and a link to `/support/`, so any of them
 passes App Review Guideline 1.5 if it is used as the Support URL.
 
+## App share links
+
+The app shares posts, events and cards as `https://blueconnect.ae/share/{post|event|card}/<id>`.
+Two files tell phones to open those links in the app:
+
+| File | Used by |
+| --- | --- |
+| `public/.well-known/assetlinks.json` | Android (App Links) |
+| `public/.well-known/apple-app-site-association` (no `.json`) | iOS (Universal Links) |
+
+- They list the **production app only** (`com.xflow.blueconnect`). Dev and staging builds use
+  their own hosts.
+- iOS claims `/share/*` only, so `/terms/`, `/privacy/` and `/support/` always open in the
+  browser. `check-links` fails the build if a path outside `/share/` is added.
+- Apple and Google fetch them directly: HTTPS, status 200, no redirect, no login. Use the apex
+  `blueconnect.ae` in links — `www` redirects, and a redirect breaks verification.
+- The deploy step sets `include-hidden-files: true`; without it GitHub Pages drops
+  `.well-known/`.
+- Without the app, a share link lands on `404.html`, which shows "Get the app" with store
+  buttons for any `/share/` path (`src/app/global-not-found.tsx`).
+
+The old files on `admin-web.blueconnect.ae` stay live for links shared by older app versions.
+
 ## Stack
 
 - Next.js (App Router) with `output: "export"` — plain static HTML, no server.
